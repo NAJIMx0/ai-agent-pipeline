@@ -1,0 +1,91 @@
+{
+  "project_name": "Inventory Manager API",
+  "description": "API publique permettant \u00e0 des partenaires B2B de consulter et g\u00e9rer leur stock en temps quasi r\u00e9el sur plusieurs entrep\u00f4ts. Elle permet aux partenaires de conna\u00eetre le niveau de stock disponible avant de passer commande.",
+  "problem_statement": "Les partenaires n'ont aujourd'hui aucun moyen automatis\u00e9 de conna\u00eetre le niveau de stock disponible avant de passer commande.",
+  "target_users": "public_api",
+  "backend": {
+    "framework": "Express/Node.js",
+    "language": "JavaScript",
+    "api_style": "REST",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/stock",
+        "description": "R\u00e9cup\u00e9rer le stock disponible"
+      },
+      {
+        "method": "POST",
+        "path": "/stock",
+        "description": "Mettre \u00e0 jour les quantit\u00e9s en stock"
+      },
+      {
+        "method": "PUT",
+        "path": "/stock/:id",
+        "description": "Mettre \u00e0 jour une quantit\u00e9 en stock sp\u00e9cifique"
+      },
+      {
+        "method": "DELETE",
+        "path": "/stock/:id",
+        "description": "Supprimer une quantit\u00e9 en stock"
+      }
+    ]
+  },
+  "database": {
+    "type": "PostgreSQL",
+    "orm": "Sequelize",
+    "tables": [
+      {
+        "name": "stock",
+        "fields": [
+          "id",
+          "product_id",
+          "quantity",
+          "warehouse_id"
+        ]
+      },
+      {
+        "name": "products",
+        "fields": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      {
+        "name": "warehouses",
+        "fields": [
+          "id",
+          "name",
+          "location"
+        ]
+      }
+    ]
+  },
+  "auth": {
+    "method": "JWT",
+    "details": "Basic JWT authentication for non-sensitive data"
+  },
+  "features": [
+    "authentication",
+    "CRUD operations",
+    "logging system",
+    "API documentation"
+  ],
+  "use_cases": [
+    "Un partenaire consulte le stock disponible via l'API",
+    "Un administrateur met \u00e0 jour les quantit\u00e9s en stock",
+    "Le syst\u00e8me journalise chaque modification de stock",
+    "Un partenaire re\u00e7oit une erreur claire si le produit n'existe pas"
+  ],
+  "non_functional": {
+    "expected_users": "100000000",
+    "performance_target": "standard_5000ms",
+    "security_level": "basic_jwt"
+  },
+  "deployment": {
+    "docker": true,
+    "cloud": true,
+    "environment": "production"
+  },
+  "api_docs": true
+}

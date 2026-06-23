@@ -1,0 +1,93 @@
+version: "3.8"
+
+services:
+
+  # ── Infrastructure ──────────────────────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    networks: [agent-net]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on: [zookeeper]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks: [agent-net]
+
+  # ── Agents ──────────────────────────────────────────────────────────────────
+  specs-agent:
+    build: ./specs-agent
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INPUT_TOPIC: agent.input
+      OUTPUT_TOPIC: agent.specs
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_MODEL: llama-3.3-70b-versatile
+    networks: [agent-net]
+
+  developer-agent:
+    build: ./developer-agent
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INPUT_TOPIC: agent.specs
+      OUTPUT_TOPIC: agent.code
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_MODEL: llama-3.3-70b-versatile
+    networks: [agent-net]
+
+  tester-agent:
+    build: ./tester-agent
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INPUT_TOPIC: agent.code
+      OUTPUT_TOPIC: agent.tests
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_MODEL: llama3-8b-8192
+    networks: [agent-net]
+
+  deployer-agent:
+    build: ./deployer-agent
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INPUT_TOPIC: agent.tests
+      OUTPUT_TOPIC: agent.deploy
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_MODEL: llama3-8b-8192
+    networks: [agent-net]
+
+  output-service:
+    build: ./output-service
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INPUT_TOPIC: agent.deploy
+      OUTPUT_DIR: /output
+    volumes:
+      - ./output:/output
+    networks: [agent-net]
+
+  # ── Orchestrator (manual trigger) ────────────────────────────────────────────
+  orchestrator:
+    build: ./orchestrator
+    profiles: ["manual"]
+    depends_on: [kafka]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      GROQ_API_KEY: ${GROQ_API_KEY}
+    networks: [agent-net]
+
+networks:
+  agent-net:
+    driver: bridge

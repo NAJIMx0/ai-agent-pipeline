@@ -1,0 +1,90 @@
+{
+  "project_name": "Inventory Manager API",
+  "description": "API publique B2B pour gestion de stock multi-entrepots. Cette API permettra aux utilisateurs de consulter et de mettre \u00e0 jour les stocks de produits.",
+  "problem_statement": "G\u00e9rer efficacement les stocks de produits dans plusieurs entrep\u00f4ts",
+  "target_users": "public_api",
+  "backend": {
+    "framework": "Express/Node.js",
+    "language": "JavaScript",
+    "api_style": "REST",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/stocks",
+        "description": "Consulter les stocks de produits"
+      },
+      {
+        "method": "POST",
+        "path": "/stocks",
+        "description": "Cr\u00e9er un nouveau stock de produit"
+      },
+      {
+        "method": "PUT",
+        "path": "/stocks/:id",
+        "description": "Mettre \u00e0 jour un stock de produit"
+      },
+      {
+        "method": "DELETE",
+        "path": "/stocks/:id",
+        "description": "Supprimer un stock de produit"
+      }
+    ]
+  },
+  "database": {
+    "type": "PostgreSQL",
+    "orm": "Sequelize",
+    "tables": [
+      {
+        "name": "stocks",
+        "fields": [
+          "id",
+          "product_id",
+          "quantity",
+          "warehouse_id"
+        ]
+      },
+      {
+        "name": "products",
+        "fields": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      {
+        "name": "warehouses",
+        "fields": [
+          "id",
+          "name",
+          "address"
+        ]
+      }
+    ]
+  },
+  "auth": {
+    "method": "JWT",
+    "details": "Utilisation de Basic JWT pour l'authentification"
+  },
+  "features": [
+    "CRUD operations",
+    "logging system",
+    "API documentation"
+  ],
+  "use_cases": [
+    "Consulter stock",
+    "Mettre \u00e0 jour stock",
+    "Journaliser modifications",
+    "Erreur produit inexistant"
+  ],
+  "non_functional": {
+    "expected_users": "100000000",
+    "performance_target": "standard_5000ms",
+    "security_level": "basic_jwt"
+  },
+  "deployment": {
+    "docker": true,
+    "cloud": true,
+    "environment": "dev_production"
+  },
+  "api_docs": true
+}
